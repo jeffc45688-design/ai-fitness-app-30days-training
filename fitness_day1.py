@@ -1,10 +1,7 @@
-def validate_workout(weight_kg: float, sets: int, reps: int) -> None:
+def validate_workout(weight_kg: int | float, reps: int) -> None:
 
-   if  not isinstance(weight_kg, float) or weight_kg <= 0 or weight_kg > 250:
+   if not isinstance(weight_kg, (int,float))or isinstance(weight_kg, bool) or weight_kg <= 0 or weight_kg > 250 :
         raise ValueError("訓練重量必須大於 0 公斤且不超過 250 公斤")
-
-   if type(sets) is not int or sets <= 0 or sets >= 50:
-        raise ValueError("組數必須大於 0 小於 50 組")
 
    if type(reps) is not int or reps <= 0 or reps >= 100:
         raise ValueError("次數必須大於 0 小於 100次 ")
@@ -13,10 +10,9 @@ def validate_workout(weight_kg: float, sets: int, reps: int) -> None:
 def add_workout(workouts: list[dict], workout: dict) -> list[dict]:
 
     weight_kg= workout["weight_kg"]
-    sets=workout["sets"]
     reps=workout["reps"]
 
-    validate_workout(weight_kg, sets, reps)
+    validate_workout(weight_kg, reps)
 
     workouts.append(workout)
 
