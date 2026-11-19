@@ -29,17 +29,14 @@ workout={
     "2026-11-24":{
         "bench_press":[
             {
-                "index":"set1",
                 "weight_kg":92.5,
                 "reps":8,
             },
             {
-                "index":"set2",
                 "weight_kg":92.5,
                 "reps":7
             },
             {
-                "index":"set3",
                 "weight_kg":90,
                 "reps":8
             }
