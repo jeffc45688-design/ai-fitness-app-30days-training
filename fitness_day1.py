@@ -14,6 +14,11 @@ def add_workout(workouts: list[dict], workout: dict) -> list[dict]:
 
     validate_workout(weight_kg, reps)
 
+    sets=workout["sets"]
+
+    if type(sets) is not int or sets <= 0 or sets >= 50:
+        raise ValueError("組數必須大於0 小於 50")
+
     workouts.append(workout)
 
     return workouts
