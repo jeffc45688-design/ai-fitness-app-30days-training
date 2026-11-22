@@ -40,45 +40,47 @@ def get_sets(
 
     return result
 
-add_set(workout, "2026-11-17", "bench_press", 80.0, 12)
+if __name__ == "__main__":
 
-print(workout)
-print(len(workout["2026-11-17"]["bench_press"]))
-print(workout["2026-11-17"]["bench_press"][3])
+    add_set(workout, "2026-11-17", "bench_press", 80.0, 12)
 
-add_set(workout, "2026-11-17", "squat", 100.0, 8)
+    print(workout)
+    print(len(workout["2026-11-17"]["bench_press"]))
+    print(workout["2026-11-17"]["bench_press"][3])
 
-print(len(workout["2026-11-17"]["squat"]))
+    add_set(workout, "2026-11-17", "squat", 100.0, 8)
 
-add_set(workout, "2026-11-25", "deadlift", 120.0, 5)
+    print(len(workout["2026-11-17"]["squat"]))
 
-print(len(workout["2026-11-25"]["deadlift"]))
+    add_set(workout, "2026-11-25", "deadlift", 120.0, 5)
 
-# 測試 1：查詢存在的日期與動作
-result1 = get_sets(
-    workout,
-    "2026-11-25",
-    "deadlift"
-)
+    print(len(workout["2026-11-25"]["deadlift"]))
 
-print(result1)
+    # 測試 1：查詢存在的日期與動作
+    result1 = get_sets(
+        workout,
+        "2026-11-25",
+        "deadlift"
+    )
 
-
-# 測試 2：查詢不存在的日期
-result2= get_sets(
-    workout,
-    "2026-12-01",
-    "bench_press"
-)
-
-print(result2)
+    print(result1)
 
 
-# 測試 3：查詢存在日期，但不存在的動作
-result3 = get_sets(
-    workout,
-    "2026-11-17",
-    "lat_pulldown"
-)
+    # 測試 2：查詢不存在的日期
+    result2= get_sets(
+        workout,
+        "2026-12-01",
+        "bench_press"
+    )
 
-print(result3)
+    print(result2)
+
+
+    # 測試 3：查詢存在日期，但不存在的動作
+    result3 = get_sets(
+        workout,
+        "2026-11-17",
+        "lat_pulldown"
+    )
+
+    print(result3)

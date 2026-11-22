@@ -43,6 +43,8 @@ workout={
         ]
     }
 }
-print(workout["2026-11-17"]["bench_press"][0]["weight_kg"])
-print(workout["2026-11-24"]["bench_press"][0]["weight_kg"])
-print(workout["2026-11-24"]["bench_press"][1]["reps"])
+
+if __name__ == "__main__":
+    print(workout["2026-11-17"]["bench_press"][0]["weight_kg"])
+    print(workout["2026-11-24"]["bench_press"][0]["weight_kg"])
+    print(workout["2026-11-24"]["bench_press"][1]["reps"])

@@ -24,6 +24,7 @@ def add_workout(workouts: list[dict], workout: dict) -> list[dict]:
     return workouts
 
 
+
 workout_ok={
     "date": "2026-01-01",
     "exercise": "bench_press",
@@ -54,11 +55,11 @@ workout_lists=[
     workout_reps
 ]
 
+if __name__ == "__main__":
+    workouts: list[dict] = []
 
-workouts: list[dict] = []
+    add_workout(workouts,workout_ok)
 
-add_workout(workouts,workout_ok)
-
-print(workouts)
-print(type(workouts[0]))
-print(len(workouts))
+    print(workouts)
+    print(type(workouts[0]))
+    print(len(workouts))
