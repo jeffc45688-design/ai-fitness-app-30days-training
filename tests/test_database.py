@@ -4,28 +4,8 @@ from sqlalchemy import create_engine, event, select
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
-from database import Base, enable_foreign_keys
+from database import enable_foreign_keys
 from models import User, Workout
-
-@pytest.fixture
-def db_engine(tmp_path):
-    engine=create_engine(
-        f"sqlite:///{tmp_path / 'text.db'}"
-    )
-
-    event.listen(
-        engine,
-        "connect",
-        enable_foreign_keys
-    )
-
-    Base.metadata.create_all(engine)
-
-    try:
-        yield engine
-
-    finally:
-        engine.dispose()
 
 def test_create_valid_workout(db_engine):
 
