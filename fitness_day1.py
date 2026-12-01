@@ -1,6 +1,10 @@
 def validate_workout(weight_kg: int | float, reps: int) -> None:
 
-   if not isinstance(weight_kg, (int,float))or isinstance(weight_kg, bool) or weight_kg <= 0 or weight_kg > 250 :
+   if (
+       not isinstance(weight_kg, (int,float))
+       or isinstance(weight_kg, bool) #不過使用 != 比較時，結果是 True
+       or not (0 < weight_kg <= 250)  #nan它代表一個無法用正常數字表示的浮點數結果
+    ):                                #NaN 進行大小比較或相等比較時，結果都是 Fals
         raise ValueError("訓練重量必須大於 0 公斤且不超過 250 公斤")
 
    if type(reps) is not int or reps <= 0 or reps >= 100:
@@ -63,3 +67,5 @@ if __name__ == "__main__":
     print(workouts)
     print(type(workouts[0]))
     print(len(workouts))
+
+
