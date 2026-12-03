@@ -230,4 +230,4 @@ def compare_training_volume(
         "trend": trend(change_kg)
     }
 
-
+    

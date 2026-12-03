@@ -37,11 +37,11 @@ def api_client(db_engine):
         with Session(db_engine) as session:
             yield session
 
-    app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_db] = override_get_db #建立{get_db: overrride_get_db}
 
     try:
         with TestClient(app) as client:
             yield client
 
     finally:
-            app.dependency_overrides.pop(get_db, None)
+            app.dependency_overrides.pop(get_db, None) #刪除 key
