@@ -229,5 +229,3 @@ def compare_training_volume(
         "change_percent": round((change_kg / before_volume)*100, 2),
         "trend": trend(change_kg)
     }
-
-    
