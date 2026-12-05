@@ -20,3 +20,9 @@ class WorkoutResponse(BaseModel):
     reps: int
     training_date: str
     created_at: str
+
+class WorkoutUpdate(BaseModel):
+    model_config=ConfigDict(strict= True, extra= "forbid")
+
+    weight_kg: int | float
+    reps: int

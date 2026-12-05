@@ -70,8 +70,8 @@ def require_workout(
         )
     ).one_or_none()
 
-    if  workout is None:
-        raise ValueError("找不到訓練紀錄")
+    if workout is None:
+        raise WorkoutNotFoundError("找不到訓練紀錄")
 
     return workout
 
@@ -102,3 +102,6 @@ def delete_workout(
 
     session.delete(workout)
     session.flush()
+
+class WorkoutNotFoundError(ValueError):
+    pass

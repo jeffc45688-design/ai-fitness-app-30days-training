@@ -1,15 +1,21 @@
 from fastapi import FastAPI, Depends, HTTPException
 
+from fastapi import Response
+
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
 from database import get_db
 
-from schemas import WorkoutCreate, WorkoutResponse
+from schemas import WorkoutCreate, WorkoutResponse, WorkoutUpdate
+
+from repository import WorkoutNotFoundError
 
 from service import (
     add_training_set,
     get_training_sets,
+    update_training_set,
+    delete_training_set
 )
 
 app = FastAPI(title="Fitness AI Coach")
@@ -73,3 +79,68 @@ def read_training_set(
         )
 
     return results
+
+@app.put(
+    "/users/{user_id}/workouts/{workout_id}",
+    response_model=WorkoutResponse,
+    status_code=200
+)
+def put_training_set(
+    user_id: int,
+    workout_id: int,
+    data: WorkoutUpdate,
+    session: Session = Depends(get_db)
+):
+    data_dict=data.model_dump()
+
+    try:
+        result=update_training_set(
+            session=session,
+            user_id=user_id,
+            workout_id=workout_id,
+            **data_dict
+        )
+
+    except WorkoutNotFoundError as p:
+        raise HTTPException(
+            status_code= 404,
+            detail=str(p)
+        )
+
+    except ValueError as exc:
+        raise HTTPException(
+            status_code= 400,
+            detail=str(exc)
+        )
+
+    except IntegrityError:
+        raise HTTPException(
+            status_code=409,
+            detail="訓練紀錄與資料庫約束衝突"
+        )
+
+    return result
+
+@app.delete(
+    "/users/{user_id}/workouts/{workout_id}",
+    status_code=204
+)
+def remove_training_sets(
+    user_id: int,
+    workout_id: int,
+    session: Session = Depends(get_db)
+):
+    try:
+        delete_training_set(
+            session=session,
+            user_id=user_id,
+            workout_id=workout_id
+        )
+
+    except WorkoutNotFoundError as p:
+        raise HTTPException(
+            status_code=404,
+            detail=str(p)
+        )
+
+    return Response(status_code=204)
