@@ -44,4 +44,4 @@ def api_client(db_engine):
             yield client
 
     finally:
-            app.dependency_overrides.pop(get_db, None) #刪除 key
+            app.dependency_overrides.pop(get_db, None) #刪除 key #字典.pop(key, 找不到key時的回傳值)
