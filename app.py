@@ -143,4 +143,10 @@ def remove_training_sets(
             detail=str(p)
         )
 
+    except IntegrityError:
+        raise HTTPException(
+            status_code=409,
+            detail="訓練紀錄與資料庫約束衝突"
+        )
+
     return Response(status_code=204)

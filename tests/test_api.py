@@ -8,6 +8,10 @@ from repository import create_user
 
 from datetime import datetime, timezone
 
+from sqlalchemy.exc import IntegrityError
+
+import app as app_module
+
 def test_client(api_client):
     response=api_client.get("/health")
 
@@ -852,3 +856,83 @@ def test_delete_training_set_twice(api_client, db_engine, workout_setup):
 
         assert result_d.user_id == user_id
         assert result_d.name == "小明"
+
+def test_update_training_set_integrity_error(
+    api_client,
+    db_engine,
+    workout_setup,
+    monkeypatch
+):
+    user_id, workout=workout_setup
+
+    workout_id= workout.json()["workout_id"]
+
+    def fake_update(*args, **kwargs): # 在定義函式時，代表收集參數；在呼叫函式時，代表展開參數。
+        raise IntegrityError(         # * 展開 list 或 tuple  , ** 展開字典
+            "Update workouts",
+            {},
+            Exception("模擬資料庫約束衝突")
+        )
+
+    monkeypatch.setattr(
+        app_module,
+        "update_training_set",
+        fake_update
+    )
+
+    response=api_client.put(
+        f"/users/{user_id}/workouts/{workout_id}",
+        json= {
+            "weight_kg": 100.0,
+            "reps": 5
+        }
+    )
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "訓練紀錄與資料庫約束衝突"
+
+    with Session(db_engine) as session:
+        result=session.scalars(select(Workout)).one()
+
+        assert {
+            key: getattr(result, key)
+            for key in workout.json()
+        } == workout.json()
+
+def test_delete_training_set_integrity_error(
+    api_client,
+    db_engine,
+    workout_setup,
+    monkeypatch
+):
+    user_id, workout=workout_setup
+
+    workout_id= workout.json()["workout_id"]
+
+    def fake_delete(*args, **kwargs):
+        raise IntegrityError(
+            "Delete workouts",
+            {},
+            Exception("模擬資料庫約束衝突")
+        )
+
+    monkeypatch.setattr(
+        app_module,
+        "delete_training_set",
+        fake_delete
+    )
+
+    response=api_client.delete(
+        f"/users/{user_id}/workouts/{workout_id}",
+    )
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "訓練紀錄與資料庫約束衝突"
+
+    with Session(db_engine) as session:
+        result=session.scalars(select(Workout)).one()
+
+        assert {
+            key: getattr(result, key)
+            for key in workout.json()
+        } == workout.json()
