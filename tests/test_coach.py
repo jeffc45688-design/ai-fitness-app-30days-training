@@ -119,9 +119,9 @@ def test_build_coach_prompt_insufficient_data():
         '"change_percent": null',
         '"data_sufficient": false',
         "如果資料不足，必須說明缺少哪些資料",
-    ]
+    ] # all() 是檢查裡面的元素，不是檢查 List 本身是否為空。 all([]) is True  # True：沒有任何元素違反條件
     assert all(item in prompt for item in expected_prompt)
-
+    # all() 只能接收一個可迭代物件（Iterable）作為參數，例如 List、Tuple、Dict、Set。
 def test_response_service(
     db_engine
 ):
