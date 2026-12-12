@@ -453,3 +453,125 @@ def test_coach_service_llm_error(db_engine):
             )
 
         assert len(client.responses.calls) == 1
+
+@pytest.mark.parametrize(
+    "knowledge",
+    [
+        None,
+        [],
+        [
+            {
+                "chunk_id": "K01",
+                "title": "訓練量計算",
+                "text": "重量乘以次數後加總。",
+                "score": 1
+            }
+        ]
+    ]
+)
+def test_build_coach_input_knowledge(knowledge):
+
+    question = "我的訓練量是多少？"
+
+    context = {
+        "training_volume": 720.0
+    }
+
+    prompt=build_coach_input(
+        question=question,
+        context=context,
+        knowledge=knowledge
+    )
+
+    context_json=json.dumps(
+        context,
+        ensure_ascii= False,
+        indent=2
+    )
+
+    assert isinstance(prompt, str)
+    assert question in prompt
+    assert context_json in prompt
+
+    if knowledge is None:
+        assert "相關健身知識" not in prompt
+
+    elif knowledge:
+        knowledge_json = json.dumps(
+            knowledge,
+            ensure_ascii=False,
+            indent=2
+        )
+        assert knowledge_json in prompt
+        assert "相關健身知識" in prompt
+
+    else:
+        assert "相關健身知識" in prompt
+        assert "沒有檢索到相關知識" in prompt
+
+@pytest.mark.parametrize(
+    "question, expected_ids",
+    [
+        ("訓練量增加代表肌力進步嗎？", ["K02", "K01"]),
+        ("今天天氣如何？", [])
+    ]
+)
+def test_generate_llm_response_with_rag(
+    question,
+    expected_ids
+):
+
+    client = FakeClient(
+        output_text="這是 AI 教練的回答"
+    )
+
+    context = {
+        "exercise": "bench_press",
+        "training_volume": 720.0,
+        "compare_volume": 640.0,
+        "change_percent": 12.5,
+        "data_sufficient": True,
+        "source_workout_ids": [2, 1]
+    }
+
+    response=generate_llm_response(
+        client=client,
+        model="test_model",
+        question=question,
+        context=context,
+    )
+
+    assert isinstance(response, CoachResponse)
+    assert response.answer == "這是 AI 教練的回答"
+    assert response.change_percent == 12.5
+    assert response.data_sufficient is True
+    assert response.source_workout_ids == [2, 1]
+
+    calls=client.responses.calls
+
+    assert len(calls) == 1
+
+    prompt=calls[0]["input"]
+
+    assert calls[0]["instructions"] == COACH_INSTRUCTIONS
+    assert question in prompt
+    context_json=json.dumps(
+        context,
+        ensure_ascii= False,
+        indent=2
+    )
+    assert context_json in prompt
+
+    assert "相關健身知識：\n" in prompt
+    assert "\n\n使用者問題：" in prompt
+
+    text_js=prompt.split("相關健身知識：\n", 1)[1].split("\n\n使用者問題：", 1)[0]
+
+    if expected_ids:
+
+        text_py=json.loads(text_js)
+
+        assert [text["chunk_id"] for text in text_py] == expected_ids
+
+    else:
+        assert text_js == "沒有檢索到相關知識。"

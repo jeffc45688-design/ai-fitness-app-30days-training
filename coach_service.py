@@ -15,16 +15,26 @@ from llm_client import call_llm
 
 from typing import Literal
 
+from knowledge_retriever import retrieve_relevant_knowledge
+from knowledge_base import KNOWLEDGE_BASE
+
 def generate_llm_response(
     client: OpenAI,
     model: str,
     question: str,
-    context: dict
+    context: dict,
 ) -> CoachResponse:
+
+    knowledge=retrieve_relevant_knowledge(
+        question=question,
+        knowledge_base=KNOWLEDGE_BASE,
+        top_k=2
+    )
 
     prompt=build_coach_input(
         question=question,
-        context=context
+        context=context,
+        knowledge=knowledge
     )
 
     response=call_llm(

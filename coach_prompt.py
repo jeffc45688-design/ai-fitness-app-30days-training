@@ -3,7 +3,7 @@ import json
 
 def build_coach_prompt(
     question: str,
-    context: dict
+    context: dict,
 ) -> str:
 
     context_json=json.dumps(
@@ -43,12 +43,29 @@ COACH_INSTRUCTIONS = """你是一位專業的 AI 健身教練。
 
 def build_coach_input(
     question: str,
-    context: dict
+    context: dict,
+    knowledge: list[dict] | None = None
 ) -> str:
+
+    knowledge_section= ""
+
+    if knowledge is not None:
+
+        if knowledge:
+
+            knowledge_json=json.dumps(
+                knowledge,
+                ensure_ascii= False,
+                indent=2
+            )
+            knowledge_section=f"相關健身知識：\n{knowledge_json}\n\n"
+
+        else:
+            knowledge_section="相關健身知識：\n沒有檢索到相關知識。\n\n"
 
     context_json=json.dumps(
         context,
-        ensure_ascii=False,
+        ensure_ascii= False,
         indent=2
     )
 
@@ -56,7 +73,7 @@ def build_coach_input(
 訓練資料：
 {context_json}
 
-使用者問題：
+{knowledge_section}使用者問題：
 {question}
 """
 
