@@ -7,7 +7,7 @@ from sqlalchemy.exc import IntegrityError
 
 from database import get_db
 
-from schemas import WorkoutCreate, WorkoutResponse, WorkoutUpdate
+from schemas import WorkoutCreate, WorkoutResponse, WorkoutUpdate, CoachRequest, CoachResponse
 
 from repository import WorkoutNotFoundError
 
@@ -17,6 +17,8 @@ from service import (
     update_training_set,
     delete_training_set
 )
+
+from coach_service import generate_coach_response
 
 app = FastAPI(title="Fitness AI Coach")
 
@@ -150,3 +152,29 @@ def remove_training_sets(
         )
 
     return Response(status_code=204)
+
+@app.post(
+    "/users/{user_id}/coach",
+    response_model=CoachResponse,
+    status_code=200
+)
+def ask_coach(
+    user_id: int,
+    request: CoachRequest,
+    session: Session = Depends(get_db),
+):
+    try:
+        response=generate_coach_response(
+            session=session,
+            user_id=user_id,
+            request=request,
+            mode="mock",
+        )
+
+    except ValueError as v:
+        raise HTTPException(
+            status_code=400,
+            detail=str(v)
+        )
+
+    return response
