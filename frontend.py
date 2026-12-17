@@ -1,6 +1,10 @@
 import streamlit as st
 from datetime import date
 
+import httpx
+
+from api_client import create_workout, ask_coach
+
 st.set_page_config(
     page_title="Fitness AI Coach",
     page_icon="💪"
@@ -19,14 +23,14 @@ if "active_user_id" not in st.session_state:
 if st.session_state["active_user_id"] != user_id:
 
     st.session_state["active_user_id"] = user_id
-    st.session_state["last_coach_payload"] = None
-    st.session_state["last_workout_payload"] = None
+    st.session_state["last_coach_response"] = None
+    st.session_state["last_workout_response"] = None
 
-if "last_coach_payload" not in st.session_state:
-    st.session_state["last_coach_payload"] = None #key ->"last_coach_payload" , value ->None
+if "last_coach_response" not in st.session_state:
+    st.session_state["last_coach_response"] = None #key ->"last_coach_response" , value ->None
 
-if "last_workout_payload" not in st.session_state:
-    st.session_state["last_workout_payload"] = None
+if "last_workout_response" not in st.session_state:
+    st.session_state["last_workout_response"] = None
 
 tab1, tab2=st.tabs(["AI教練", "新增訓練紀錄"])
 
@@ -62,6 +66,8 @@ with tab1:
 
     if coach_submitted:
 
+        st.session_state["last_coach_response"]= None
+
         coach_payload= {
             "question": coach_question,
             "exercise": coach_exercise,
@@ -69,12 +75,39 @@ with tab1:
             "compare_date": coach_compare_date.isoformat() if compare else None
         }
 
-        st.session_state["last_coach_payload"]= coach_payload
+        try:
+            with st.spinner("處理中，請稍候..."):
+                coach_reponse=ask_coach(
+                    user_id=user_id,
+                    payload=coach_payload
+                )
+                st.session_state["last_coach_response"]= coach_reponse
 
-    if st.session_state["last_coach_payload"] is not None:
-        st.json(st.session_state["last_coach_payload"])
+        except httpx.HTTPStatusError as se:
+            st.error(f"HTTP 錯誤: {se.response.status_code}")
 
+        except httpx.RequestError:
+            st.error("無法完成 API 請求")
 
+    if st.session_state["last_coach_response"] is not None:
+
+        coach_result1=st.session_state["last_coach_response"]
+
+        st.write(f"教練回答: {coach_result1["answer"]}")
+
+        if coach_result1["change_percent"] is not None:
+            st.metric(
+                "訓練量變化",
+                f"{coach_result1["change_percent"]}%"
+            )
+
+        if coach_result1["data_sufficient"] is True:
+            st.success("資料提供充足")
+
+        else:
+            st.warning("資料提供不足")
+
+        st.write(f"來源紀錄 ID :{coach_result1["source_workout_ids"]}")
 with tab2:
     with st.form("add_workouts"):
 
@@ -117,6 +150,8 @@ with tab2:
 
     if workout_submitted:
 
+        st.session_state["last_workout_response"]= None
+
         workout_payload= {
             "exercise": workout_exercise,
             "set_number": set_number,
@@ -124,7 +159,21 @@ with tab2:
             "reps": reps,
             "training_date": workout_training_date.isoformat()
         }
-        st.session_state["last_workout_payload"]= workout_payload
+        try:
+            with st.spinner("處理中，請稍後..."):
+                workout_response=create_workout(
+                    user_id=user_id,
+                    payload=workout_payload
+                )
+                st.success("資料建立成功")
+                st.session_state["last_workout_response"]= workout_response
 
-    if st.session_state["last_workout_payload"] is not None:
-        st.json(st.session_state["last_workout_payload"])
+
+        except httpx.HTTPStatusError as se:
+            st.error(f"HTTP 錯誤: {se.response.status_code}")
+
+        except httpx.RequestError:
+            st.error("無法完成 API 請求")
+
+    if st.session_state["last_workout_response"] is not None:
+        st.json(st.session_state["last_workout_response"])
