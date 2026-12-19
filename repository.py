@@ -105,3 +105,12 @@ def delete_workout(
 
 class WorkoutNotFoundError(ValueError):
     pass
+
+def get_user_by_id(
+    session: Session,
+    user_id: int
+) -> User | None:
+
+    user=session.get(User, user_id)
+
+    return user

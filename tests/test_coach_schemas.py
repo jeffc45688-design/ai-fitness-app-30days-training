@@ -280,3 +280,63 @@ def test_coach_response_extra_field():
 
     assert exc.value.errors()[0]["loc"] == ("internal_prompt",)
     assert exc.value.errors()[0]["type"] == "extra_forbidden"
+
+@pytest.mark.parametrize(
+    "field_name, value, expected",
+    [
+        ("question", "a", "a"),
+        ("question", "a" * 500, "a" * 500),
+        ("question", "  我的臥推有進步嗎？  ", "我的臥推有進步嗎？"),
+        ("question", "  " + "a" * 500 + "  ", "a" * 500),
+        ("exercise", "a", "a"),
+        ("exercise", "a" * 50, "a" * 50),
+        ("exercise", "  bench_press  ", "bench_press"),
+    ]
+)
+
+def test_coach_request_valid_text_length(
+    field_name,
+    value,
+    expected
+):
+    data= {
+        "question": "我的臥推有進步嗎",
+        "exercise": "bench_press",
+        "training_date": "2026-12-08",
+        "compare_date": "2026-12-01"
+    }
+
+    data[field_name]= value
+
+    request=CoachRequest(**data)
+
+    assert isinstance(request, CoachRequest)
+    assert getattr(request, field_name) == expected
+
+
+@pytest.mark.parametrize(
+    "field_name, value",
+    [
+        ("question", "a" * 501),
+        ("question", ""),
+        ("question", "   "),
+        ("exercise", "a" * 51),
+        ("exercise", ""),
+        ("exercise", "   "),
+    ]
+)
+def test_coach_request_invalid_text_length(
+    field_name,
+    value
+):
+    data = {
+        "question": "我的臥推有進步嗎",
+        "exercise": "bench_press",
+        "training_date": "2026-12-08",
+        "compare_date": "2026-12-01"
+    }
+
+    data[field_name] = value
+
+    with pytest.raises(ValidationError):
+        CoachRequest(**data)

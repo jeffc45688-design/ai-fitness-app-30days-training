@@ -11,7 +11,9 @@ from repository import (
     delete_workout,
 )
 
-from models import Workout
+from models import Workout, User
+
+from repository import get_user_by_id
 
 def validate_exercise(exercise: str) -> None:
 
@@ -229,3 +231,21 @@ def compare_training_volume(
         "change_percent": round((change_kg / before_volume)*100, 2),
         "trend": trend(change_kg)
     }
+
+class UserNotFoundError(LookupError):
+    pass
+
+def require_user(
+    session: Session,
+    user_id: int
+) -> User:
+
+    user=get_user_by_id(
+        session=session,
+        user_id=user_id
+    )
+
+    if user is None:
+        raise UserNotFoundError("使用者不存在")
+
+    return user

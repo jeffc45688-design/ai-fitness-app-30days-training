@@ -15,12 +15,32 @@ from service import (
     add_training_set,
     get_training_sets,
     update_training_set,
-    delete_training_set
+    delete_training_set,
+    require_user,
+    UserNotFoundError
 )
 
 from coach_service import generate_coach_response
 
+from fastapi import Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+
 app = FastAPI(title="Fitness AI Coach")
+
+def require_existing_user(
+    user_id: int,
+    session: Session = Depends(get_db)
+) -> None:
+    try:
+        require_user(session=session, user_id=user_id)
+
+    except UserNotFoundError as unf:
+        raise HTTPException(
+            status_code=404,
+            detail=str(unf),
+        )
+
 
 @app.get("/health")
 def health_check():
@@ -29,12 +49,13 @@ def health_check():
 @app.post(
     "/users/{user_id}/workouts",
     response_model=WorkoutResponse,
-    status_code=201
+    status_code=201,
+    dependencies= [Depends(require_existing_user)]
 )
 def create_training_set(
     user_id: int,
     payload:WorkoutCreate,
-    session: Session = Depends(get_db)
+    session: Session = Depends(get_db),
 ):
     pay_dict=payload.model_dump()
 
@@ -58,7 +79,8 @@ def create_training_set(
 @app.get(
     "/users/{user_id}/workouts",
     response_model=list[WorkoutResponse],
-    status_code=200
+    status_code=200,
+    dependencies= [Depends(require_existing_user)]
 )
 def read_training_set(
     user_id: int,
@@ -85,7 +107,8 @@ def read_training_set(
 @app.put(
     "/users/{user_id}/workouts/{workout_id}",
     response_model=WorkoutResponse,
-    status_code=200
+    status_code=200,
+    dependencies= [Depends(require_existing_user)]
 )
 def put_training_set(
     user_id: int,
@@ -125,7 +148,8 @@ def put_training_set(
 
 @app.delete(
     "/users/{user_id}/workouts/{workout_id}",
-    status_code=204
+    status_code=204,
+    dependencies= [Depends(require_existing_user)]
 )
 def remove_training_sets(
     user_id: int,
@@ -156,7 +180,8 @@ def remove_training_sets(
 @app.post(
     "/users/{user_id}/coach",
     response_model=CoachResponse,
-    status_code=200
+    status_code=200,
+    dependencies= [Depends(require_existing_user)]
 )
 def ask_coach(
     user_id: int,
@@ -178,3 +203,40 @@ def ask_coach(
         )
 
     return response
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(
+    request: Request,
+    exc: RequestValidationError
+) -> JSONResponse:
+
+    data=exc.errors() #list[dict]
+
+    error_data=[
+        {
+        "type":item["type"],
+        "loc":item["loc"],
+        "msg": "輸入資料不符合規格"
+        }
+        for item in data
+    ]
+
+    return JSONResponse(
+        status_code=422,
+        content={
+            "detail": error_data
+        }
+    )
+
+@app.exception_handler(Exception)
+async def unexpected_exception_handler(
+    request: Request,
+    exc: Exception
+) -> JSONResponse:
+
+    return JSONResponse(
+        status_code= 500,
+        content= {
+            "detail": "伺服器內部錯誤"
+        }
+    )
