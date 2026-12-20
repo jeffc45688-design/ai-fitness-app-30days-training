@@ -1,13 +1,11 @@
-from fitness_day2 import workout
-from fitness_day1 import validate_workout
-
 from copy import deepcopy
 
+from fitness_day1 import validate_workout
+from fitness_day2 import workout
+
+
 def validate_set_target(
-    workout: dict,
-    date: str,
-    exercise: str,
-    index_set: int
+    workout: dict, date: str, exercise: str, index_set: int
 ) -> None:
 
     if date not in workout:
@@ -16,38 +14,38 @@ def validate_set_target(
     if exercise not in workout[date]:
         raise ValueError(f"找不到該動作:{exercise}")
 
-    if type(index_set) is not int or index_set < 0 or index_set >= len(workout[date][exercise]):
+    if (
+        type(index_set) is not int
+        or index_set < 0
+        or index_set >= len(workout[date][exercise])
+    ):
         raise ValueError("組別索引不合法")
+
 
 def update_set(
     workout: dict,
     date: str,
     exercise: str,
-    index_set: int,   #1
+    index_set: int,  # 1
     weight_kg: float,
-    reps: int
-) ->None:
+    reps: int,
+) -> None:
 
     validate_workout(weight_kg, reps)
     validate_set_target(workout, date, exercise, index_set)
 
-    workout[date][exercise][index_set]["weight_kg"]=weight_kg
-    workout[date][exercise][index_set]["reps"]=reps
+    workout[date][exercise][index_set]["weight_kg"] = weight_kg
+    workout[date][exercise][index_set]["reps"] = reps
 
 
-def delete_set(
-    workout: dict,
-    date: str,
-    exercise: str,
-    index_set: int
-) -> None:
+def delete_set(workout: dict, date: str, exercise: str, index_set: int) -> None:
 
     validate_set_target(workout, date, exercise, index_set)
 
     workout[date][exercise].pop(index_set)
 
-if __name__ == "__main__":
 
+if __name__ == "__main__":
     update_set(workout, "2026-11-17", "bench_press", 1, 92.5, 7)
     print(workout)
 
@@ -57,14 +55,7 @@ if __name__ == "__main__":
     before = deepcopy(workout)
 
     try:
-        update_set(
-            workout,
-            "2026-11-17",
-            "bench_press",
-            1,
-            50,
-            100
-        )
+        update_set(workout, "2026-11-17", "bench_press", 1, 50, 100)
     except ValueError as e:
         print("成功阻止錯誤操作：", e)
 

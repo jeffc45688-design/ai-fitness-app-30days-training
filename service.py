@@ -1,47 +1,44 @@
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 from sqlalchemy.orm import Session
 
 from fitness_day1 import validate_workout
-
+from models import User, Workout
 from repository import (
     create_workout,
+    delete_workout,
+    get_user_by_id,
     get_workouts,
     update_workout,
-    delete_workout,
 )
 
-from models import Workout, User
-
-from repository import get_user_by_id
 
 def validate_exercise(exercise: str) -> None:
 
     if not isinstance(exercise, str) or not exercise.strip():
         raise ValueError("動作不能空白")
 
+
 def validate_set_number(set_number: int) -> None:
 
-    if type(set_number) is not int or set_number <= 0 :
+    if type(set_number) is not int or set_number <= 0:
         raise ValueError("組數需為大於0的整數")
 
-def validate_training_date(
-    training_date: str
-) -> None:
+
+def validate_training_date(training_date: str) -> None:
 
     if not isinstance(training_date, str) or not training_date.strip():
         raise ValueError("日期不能空白")
 
-    result=date.fromisoformat(training_date)
+    result = date.fromisoformat(training_date)
 
     if result.isoformat() != training_date:
         raise ValueError("輸入格式錯誤")
 
-def workout_to_dict(
-    workout: Workout
-) -> dict[str, int | float | str]:
 
-    workout_dict={
+def workout_to_dict(workout: Workout) -> dict[str, int | float | str]:
+
+    workout_dict = {
         "workout_id": workout.workout_id,
         "user_id": workout.user_id,
         "exercise": workout.exercise,
@@ -49,7 +46,7 @@ def workout_to_dict(
         "weight_kg": workout.weight_kg,
         "reps": workout.reps,
         "training_date": workout.training_date,
-        "created_at": workout.created_at
+        "created_at": workout.created_at,
     }
 
     return workout_dict
@@ -60,9 +57,9 @@ def add_training_set(
     user_id: int,
     exercise: str,
     set_number: int,
-    weight_kg: int | float,
+    weight_kg: float,
     reps: int,
-    training_date: str
+    training_date: str,
 ) -> dict[str, int | float | str]:
 
     try:
@@ -71,9 +68,9 @@ def add_training_set(
         validate_set_number(set_number=set_number)
         validate_training_date(training_date=training_date)
 
-        created_at=datetime.now(timezone.utc).isoformat(timespec="seconds")
+        created_at = datetime.now(UTC).isoformat(timespec="seconds")
 
-        workout=create_workout(
+        workout = create_workout(
             session=session,
             user_id=user_id,
             exercise=exercise,
@@ -81,10 +78,10 @@ def add_training_set(
             weight_kg=weight_kg,
             reps=reps,
             training_date=training_date,
-            created_at=created_at
+            created_at=created_at,
         )
 
-        workout_dict=workout_to_dict(workout)
+        workout_dict = workout_to_dict(workout)
 
         session.commit()
 
@@ -94,26 +91,23 @@ def add_training_set(
         session.rollback()
         raise
 
+
 def update_training_set(
-    session: Session,
-    user_id: int,
-    workout_id: int,
-    weight_kg: int | float,
-    reps: int
+    session: Session, user_id: int, workout_id: int, weight_kg: float, reps: int
 ) -> dict[str, int | float | str]:
 
     try:
         validate_workout(weight_kg=weight_kg, reps=reps)
 
-        workout=update_workout(
+        workout = update_workout(
             session=session,
             user_id=user_id,
             workout_id=workout_id,
             weight_kg=weight_kg,
-            reps=reps
+            reps=reps,
         )
 
-        workout_dict=workout_to_dict(workout)
+        workout_dict = workout_to_dict(workout)
 
         session.commit()
 
@@ -123,18 +117,11 @@ def update_training_set(
         session.rollback()
         raise
 
-def delete_training_set(
-    session: Session,
-    user_id: int,
-    workout_id: int
-) -> None:
+
+def delete_training_set(session: Session, user_id: int, workout_id: int) -> None:
 
     try:
-        delete_workout(
-            session=session,
-            user_id=user_id,
-            workout_id=workout_id
-        )
+        delete_workout(session=session, user_id=user_id, workout_id=workout_id)
 
         session.commit()
 
@@ -142,80 +129,57 @@ def delete_training_set(
         session.rollback()
         raise
 
+
 def get_training_sets(
-    session: Session,
-    user_id: int,
-    training_date: str,
-    exercise: str
+    session: Session, user_id: int, training_date: str, exercise: str
 ) -> list[dict[str, int | float | str]]:
 
     validate_training_date(training_date)
     validate_exercise(exercise)
 
-    workouts=get_workouts(
-        session=session,
-        user_id=user_id,
-        training_date=training_date,
-        exercise=exercise
+    workouts = get_workouts(
+        session=session, user_id=user_id, training_date=training_date, exercise=exercise
     )
 
-    workout_list=[workout_to_dict(workout) for workout in workouts]
+    workout_list = [workout_to_dict(workout) for workout in workouts]
 
     return workout_list
 
 
-
 def get_training_volume(
-    session: Session,
-    user_id: int,
-    training_date: str,
-    exercise: str
+    session: Session, user_id: int, training_date: str, exercise: str
 ) -> float:
 
-
-    workout_list=get_training_sets(
-        session=session,
-        user_id=user_id,
-        training_date=training_date,
-        exercise=exercise
+    workout_list = get_training_sets(
+        session=session, user_id=user_id, training_date=training_date, exercise=exercise
     )
     if not workout_list:
         raise ValueError("找不到訓練紀錄")
 
-    total_volume =sum((item["weight_kg"] * item["reps"] for item in workout_list), 0.0)
+    total_volume = sum((item["weight_kg"] * item["reps"] for item in workout_list), 0.0)
 
     return total_volume
 
 
 def compare_training_volume(
-    session: Session,
-    user_id: int,
-    before_date: str,
-    after_date: str,
-    exercise: str
+    session: Session, user_id: int, before_date: str, after_date: str, exercise: str
 ) -> dict[str, int | float | str]:
 
-    before_volume=get_training_volume(
-        session=session,
-        user_id=user_id,
-        training_date=before_date,
-        exercise=exercise
+    before_volume = get_training_volume(
+        session=session, user_id=user_id, training_date=before_date, exercise=exercise
     )
 
-    after_volume=get_training_volume(
-        session=session,
-        user_id=user_id,
-        training_date=after_date,
-        exercise=exercise
+    after_volume = get_training_volume(
+        session=session, user_id=user_id, training_date=after_date, exercise=exercise
     )
 
-    change_kg=after_volume - before_volume
+    change_kg = after_volume - before_volume
 
-    def trend(change_kg : int | float) -> str:
-        if change_kg > 0 :
+    def trend(change_kg: float) -> str:
+        if change_kg > 0:
             return "increase"
 
-        elif change_kg < 0 :
+        elif change_kg < 0:
             return "decrease"
 
         else:
@@ -228,22 +192,18 @@ def compare_training_volume(
         "before_volume": before_volume,
         "after_volume": after_volume,
         "change": change_kg,
-        "change_percent": round((change_kg / before_volume)*100, 2),
-        "trend": trend(change_kg)
+        "change_percent": round((change_kg / before_volume) * 100, 2),
+        "trend": trend(change_kg),
     }
+
 
 class UserNotFoundError(LookupError):
     pass
 
-def require_user(
-    session: Session,
-    user_id: int
-) -> User:
 
-    user=get_user_by_id(
-        session=session,
-        user_id=user_id
-    )
+def require_user(session: Session, user_id: int) -> User:
+
+    user = get_user_by_id(session=session, user_id=user_id)
 
     if user is None:
         raise UserNotFoundError("使用者不存在")

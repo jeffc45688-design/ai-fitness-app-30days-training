@@ -6,13 +6,9 @@ def build_coach_prompt(
     context: dict,
 ) -> str:
 
-    context_json=json.dumps(
-        context,
-        ensure_ascii=False,
-        indent= 2
-    )
+    context_json = json.dumps(context, ensure_ascii=False, indent=2)
 
-    prompt=f"""你是一位專業的 AI 健身教練。
+    prompt = f"""你是一位專業的 AI 健身教練。
 
 回答規則：
 1. 必須根據提供的訓練資料回答。
@@ -41,35 +37,24 @@ COACH_INSTRUCTIONS = """你是一位專業的 AI 健身教練。
 5. 使用繁體中文回答。
 """
 
+
 def build_coach_input(
-    question: str,
-    context: dict,
-    knowledge: list[dict] | None = None
+    question: str, context: dict, knowledge: list[dict] | None = None
 ) -> str:
 
-    knowledge_section= ""
+    knowledge_section = ""
 
     if knowledge is not None:
-
         if knowledge:
-
-            knowledge_json=json.dumps(
-                knowledge,
-                ensure_ascii= False,
-                indent=2
-            )
-            knowledge_section=f"相關健身知識：\n{knowledge_json}\n\n"
+            knowledge_json = json.dumps(knowledge, ensure_ascii=False, indent=2)
+            knowledge_section = f"相關健身知識：\n{knowledge_json}\n\n"
 
         else:
-            knowledge_section="相關健身知識：\n沒有檢索到相關知識。\n\n"
+            knowledge_section = "相關健身知識：\n沒有檢索到相關知識。\n\n"
 
-    context_json=json.dumps(
-        context,
-        ensure_ascii= False,
-        indent=2
-    )
+    context_json = json.dumps(context, ensure_ascii=False, indent=2)
 
-    prompt= f"""
+    prompt = f"""
 訓練資料：
 {context_json}
 
