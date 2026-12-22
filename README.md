@@ -7,6 +7,8 @@ AI Fitness App 是一款結合訓練紀錄管理與 AI 教練的健身應用程�
 使用者可以新增、查詢、更新及刪除歷史訓練紀錄，
 並透過 AI 教練了解訓練容量、訓練進步情況及相關健身知識。
 
+[Demo & Verification](docs/demo.md)
+
 ## Features
 
 - 訓練紀錄新增、查詢、更新與刪除（REST API）
