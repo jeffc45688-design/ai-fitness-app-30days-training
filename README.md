@@ -116,7 +116,7 @@ Mock Mode 不需要 OpenAI API Key。
 
 ### Clone Repository
 
-目前  Repository 為 Private，需要具備存取權限。
+目前 Repository 為 Public，可直接 clone 並依照下列步驟執行。
 
 ```bash
 git clone https://github.com/jeffc45688-design/ai-fitness-app-30days-training.git
